@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7b78d" />
+  <title>Good morning, sunshine!</title>
+  <style>
+    :root { color-scheme: light; font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-width: 320px; height: 100%; margin: 0; overflow: hidden; }
+    body { background: linear-gradient(180deg, #a8c7d6 0%, #f1c4bb 38%, #ffd09b 72%, #ffe2aa 100%); }
+    .scene { position: relative; width: 100%; height: 100%; isolation: isolate; overflow: hidden; }
+    .scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 67%, rgba(255, 238, 181, .83), transparent 39%), linear-gradient(180deg, rgba(218, 232, 232, .17), rgba(255, 190, 151, .12)); }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .copy { position: absolute; z-index: 2; top: clamp(10%, 15vh, 18%); left: 50%; width: min(92%, 760px); transform: translateX(-50%); text-align: center; color: #604f59; animation: arrive 1.6s cubic-bezier(.2,.75,.25,1) both; }
+    .eyebrow { margin: 0 0 14px; color: #806c72; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.65rem, 7vw, 5.8rem); font-weight: 400; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance; text-shadow: 0 2px 28px rgba(255,255,255,.55); }
+    h1 span { color: #a56257; font-style: italic; }
+    .subtitle { margin: 22px 0 0; color: #78656a; font-size: clamp(.88rem, 1.5vw, 1.04rem); letter-spacing: .025em; }
+    .signature { position: absolute; z-index: 2; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: rgba(88, 74, 78, .7); font-size: .66rem; letter-spacing: .23em; text-transform: uppercase; white-space: nowrap; }
+    .grain { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: .14; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); }
+    @keyframes arrive { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @media (max-width: 600px) { .copy { top: 12%; } .eyebrow { margin-bottom: 12px; font-size: .61rem; } .subtitle { max-width: 290px; margin: 16px auto 0; line-height: 1.55; } }
+    @media (prefers-reduced-motion: reduce) { .copy { animation: none; } }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="scene" aria-label="A dreamy animated sunrise over rolling hills">
+    <div class="copy">
+      <p class="eyebrow">A new day is here</p>
+      <h1>Good morning,<br /><span>sunshine!</span></h1>
+      <p class="subtitle">May today bring you a little more light.</p>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <p class="signature">Breathe in · Begin again</p>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const canvas = document.querySelector('canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 30);
+    camera.position.set(0, 0, 12);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const sun = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.18, 96), new THREE.MeshBasicMaterial({ color: '#fff3c2' }));
+    sun.add(disc);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.55, 96), new THREE.MeshBasicMaterial({ color: '#ffe4ad', transparent: true, opacity: .36, depthWrite: false }));
+    halo.position.z = -.02;
+    sun.add(halo);
+    sun.position.set(0, -2.15, -1);
+    scene.add(sun);
+
+    function hill(points, color, z) {
+      const shape = new THREE.Shape();
+      shape.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+      shape.lineTo(12, -7); shape.lineTo(-12, -7); shape.closePath();
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 80), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      mesh.position.z = z; scene.add(mesh); return mesh;
+    }
+    const farHill = hill([[-12,-.35],[-9,.15],[-6,.7],[-3,.3],[0,.8],[3,.25],[6,.75],[9,.1],[12,.55]], '#dca58c', 0);
+    const nearHill = hill([[-12,-1.4],[-9,-.95],[-6,-1.2],[-3,-.55],[0,-.82],[3,-.4],[6,-.95],[9,-.48],[12,-.8]], '#987f8d', 1);
+    const frontHill = hill([[-12,-2.4],[-9,-2.1],[-6,-2.45],[-3,-1.85],[0,-2.15],[3,-1.8],[6,-2.25],[9,-1.95],[12,-2.2]], '#706c82', 2);
+
+    const stars = new THREE.Group();
+    for (let i = 0; i < 34; i++) {
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(.012 + Math.random() * .018, 8), new THREE.MeshBasicMaterial({ color: '#fff8df', transparent: true, opacity: .2 + Math.random() * .45 }));
+      dot.position.set((Math.random() - .5) * 15, Math.random() * 3.6 + .4, -.2);
+      stars.add(dot);
+    }
+    scene.add(stars);
+
+    const clock = new THREE.Clock();
+    function resize() {
+      const width = window.innerWidth, height = window.innerHeight, aspect = width / height;
+      const viewHeight = 10;
+      camera.left = -viewHeight * aspect / 2; camera.right = viewHeight * aspect / 2;
+      camera.top = viewHeight / 2; camera.bottom = -viewHeight / 2; camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      const scale = Math.max(1, aspect / 1.6);
+      [farHill, nearHill, frontHill].forEach(h => h.scale.x = scale);
+    }
+    window.addEventListener('resize', resize); resize();
+
+    function animate() {
+      const t = clock.getElapsedTime();
+      const rise = Math.min(1, t / 9);
+      sun.position.y = -2.1 + rise * 2.5 + Math.sin(t * .55) * .035;
+      sun.scale.setScalar(.96 + Math.sin(t * .7) * .025);
+      stars.children.forEach((dot, i) => { dot.material.opacity = (1 - rise) * (.24 + .2 * Math.sin(t * 1.2 + i)); });
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
+
