@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#172949" />
+  <meta name="theme-color" content="#142347" />
   <meta name="description" content="A tiny, interactive Three.js sunrise story." />
   <title>A Little Sunrise Story</title>
   <style>
@@ -17,12 +17,14 @@
     .top { position: absolute; z-index: 3; top: max(14px,env(safe-area-inset-top)); left: 50%; width: min(92%,700px); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 2px 24px rgba(29,31,56,.3); }
     .eyebrow { margin: 0 0 7px; color: rgba(255,246,231,.82); font-size: .58rem; font-weight: 650; letter-spacing: .23em; text-transform: uppercase; }
     h1 { margin: 0; color: #fff9f0; font-family: Georgia,"Times New Roman",serif; font-size: clamp(2rem,9vw,2.8rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; text-shadow: 0 2px 22px rgba(32,30,48,.42); }
-    .caption { position: absolute; z-index: 3; right: max(12px,env(safe-area-inset-right)); bottom: 12px; left: max(12px,env(safe-area-inset-left)); padding: 14px 16px calc(12px + env(safe-area-inset-bottom,0px)); border: 1px solid rgba(255,255,255,.32); border-radius: 22px; background: rgba(31,36,63,var(--card-scrim,.56)); box-shadow: 0 12px 40px rgba(37,30,54,.16); text-align: center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: background-color .25s ease; }
-    .progress { display: flex; justify-content: center; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
-    .progress span { display: block; width: 13px; height: 5px; border-radius: 999px; background: rgba(255,248,236,.38); transition: width .25s,background-color .25s; }
-    .progress span.done { background: rgba(255,248,236,.76); }
-    .progress span.current { width: 24px; background: #ffe3a7; }
-    .caption-label { margin: 0 0 8px; color: rgba(255,248,236,.82); font-size: .6rem; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+    .caption { position: absolute; z-index: 3; right: max(12px,env(safe-area-inset-right)); bottom: 12px; left: max(12px,env(safe-area-inset-left)); padding: 9px 16px calc(10px + env(safe-area-inset-bottom,0px)); border: 1px solid rgba(255,255,255,.32); border-radius: 22px; background: rgba(var(--card-rgb,31,36,63),.78); box-shadow: 0 12px 40px rgba(37,30,54,.16); text-align: center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .progress { display: flex; justify-content: center; gap: 1px; margin: 0 auto 3px; }
+    .progress-pill { position: relative; display: grid; width: 48px; min-width: 48px; min-height: 48px; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .progress-pill::before { width: 13px; height: 5px; border-radius: 999px; background: rgba(255,248,236,.48); content: ""; transition: width .25s,background-color .25s; }
+    .progress-pill.done::before { background: rgba(255,248,236,.82); }
+    .progress-pill.current::before { width: 24px; background: #ffe3a7; }
+    .progress-pill:hover { background: transparent; }
+    .progress-pill:focus-visible { outline: 2px solid #ffe3a7; outline-offset: -3px; }
     .line { min-height: 2.9em; margin: 0; color: #fffaf2; font-family: Georgia,"Times New Roman",serif; font-size: clamp(1rem,4.2vw,1.18rem); line-height: 1.45; text-wrap: balance; text-shadow: 0 1px 8px rgba(15,20,42,.3); transition: opacity .35s,transform .35s; }
     .line.fading { opacity: 0; transform: translateY(5px); }
     .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
@@ -37,7 +39,7 @@
       .top { top: max(30px,env(safe-area-inset-top)); }
       .eyebrow { margin-bottom: 11px; font-size: .65rem; letter-spacing: .27em; }
       h1 { font-size: clamp(3rem,6vw,4.6rem); }
-      .caption { right: auto; bottom: max(28px,env(safe-area-inset-bottom)); left: 50%; width: min(90%,500px); padding: 19px 24px 16px; transform: translateX(-50%); }
+      .caption { right: auto; bottom: max(28px,env(safe-area-inset-bottom)); left: 50%; width: min(90%,500px); padding: 10px 24px 16px; transform: translateX(-50%); }
       .line { min-height: 1.55em; font-size: clamp(1.1rem,2.4vw,1.32rem); }
       .controls { margin-top: 13px; }
       .hint { position: absolute; z-index: 2; right: max(20px,env(safe-area-inset-right)); bottom: max(34px,env(safe-area-inset-bottom)); display: block; color: rgba(255,248,237,.65); font-size: .65rem; letter-spacing: .08em; pointer-events: none; }
@@ -51,16 +53,18 @@
 <body>
   <main id="world" aria-label="An interactive Three.js sunrise story">
     <header class="top">
-      <p class="eyebrow">A tiny story for a new day</p>
-      <h1 id="headline">Still a little dark...</h1>
+      <p class="eyebrow">A tiny morning note for you</p>
+      <h1 id="headline">Still dreaming...</h1>
     </header>
     <canvas aria-label="Click the 3D world to continue the sunrise story" role="button" tabindex="0"></canvas>
     <section class="caption" aria-label="Story">
-      <div class="progress" id="progress-indicator" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Chapter 1 of 4">
-        <span class="current"></span><span></span><span></span><span></span>
+      <div class="progress" id="progress-indicator" role="group" aria-label="Choose a story chapter">
+        <button class="progress-pill current" type="button" aria-label="Go to chapter 1: Still dreaming..." aria-current="step"></button>
+        <button class="progress-pill" type="button" aria-label="Go to chapter 2: Waking up slow..."></button>
+        <button class="progress-pill" type="button" aria-label="Go to chapter 3: Here comes the warmth..."></button>
+        <button class="progress-pill" type="button" aria-label="Go to chapter 4: Good morning, sunshine!"></button>
       </div>
-      <p class="caption-label" id="scene-count">Chapter one · Four</p>
-      <p class="line" id="story-line" aria-live="polite">The little island is still curled up in the quiet.</p>
+      <p class="line" id="story-line" aria-live="polite">The stars are still watching over you while the whole little world sleeps.</p>
       <div class="controls">
         <button class="next" id="next" type="button">Next <span aria-hidden="true">→</span></button>
         <button class="replay" id="replay" type="button">↻ &nbsp; Replay</button>
@@ -99,6 +103,7 @@
     scene.add(new THREE.HemisphereLight('#d9e2ff', '#594e67', 2.05));
     const keyLight = new THREE.DirectionalLight('#fff0d2', 2.2);
     keyLight.position.set(-4, 8, 6); scene.add(keyLight);
+    const coolLightColor=new THREE.Color('#fff0d2'),warmLightColor=new THREE.Color('#ffd296');
     const sunLight = new THREE.PointLight('#ffbd6b', 0, 18, 2);
     scene.add(sunLight);
 
@@ -120,36 +125,55 @@
     }
 
     // Tiny sleeping chick: rounded body, tucked wings, closed eyes, beak and feet.
+    const contactShadow=new THREE.Mesh(new THREE.CircleGeometry(.58,32),new THREE.MeshBasicMaterial({color:'#3e4851',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));
+    contactShadow.rotation.x=-Math.PI/2; contactShadow.position.set(0,.213,.15); island.add(contactShadow);
     const chick = new THREE.Group();
-    chick.position.set(0,.59,.15); island.add(chick);
-    const cream=mat('#fff0d6'), wingMat=mat('#f6dcae'), beakMat=mat('#e99c72'), dark=mat('#514b61');
-    const body=new THREE.Mesh(new THREE.SphereGeometry(.57,14,10),cream); body.scale.set(1,.84,.88); chick.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10),cream); head.position.set(0,.35,.19); chick.add(head);
-    const leftWing=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),wingMat); leftWing.scale.set(.75,1,.55); leftWing.position.set(-.43,-.04,.22); chick.add(leftWing);
+    chick.position.set(0,.72,.15); island.add(chick);
+    const cream=mat('#fff0d6',{flatShading:false}), wingMat=mat('#f6dcae',{flatShading:false}), beakMat=mat('#e99c72',{flatShading:false}), dark=mat('#514b61',{flatShading:false});
+    const body=new THREE.Mesh(new THREE.SphereGeometry(.57,24,18),cream); body.scale.set(1,.84,.88); chick.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.4,24,18),cream); head.position.set(0,.35,.19); chick.add(head);
+    const leftWing=new THREE.Mesh(new THREE.SphereGeometry(.25,18,12),wingMat); leftWing.scale.set(.75,1,.55); leftWing.position.set(-.43,-.04,.22); chick.add(leftWing);
     const rightWing=leftWing.clone(); rightWing.position.x=.43; chick.add(rightWing);
     const beak=new THREE.Mesh(new THREE.ConeGeometry(.105,.2,5),beakMat); beak.rotation.x=Math.PI/2; beak.rotation.z=Math.PI; beak.position.set(0,.25,.57); chick.add(beak);
+    const closedEyes=new THREE.Group(); chick.add(closedEyes);
     function closedEye(x){
       const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x-.09,.42,.5),new THREE.Vector3(x,.37,.55),new THREE.Vector3(x+.09,.42,.5));
-      const eye=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.018,5,false),dark); chick.add(eye);
+      const eye=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.018,5,false),dark); closedEyes.add(eye);
     }
     closedEye(-.17); closedEye(.17);
+    const openEyes=new THREE.Group(); chick.add(openEyes);
+    const glossyEye=new THREE.MeshPhysicalMaterial({color:'#433b50',roughness:.16,clearcoat:1,clearcoatRoughness:.08});
+    const highlightMat=new THREE.MeshBasicMaterial({color:'#fffdf5'});
+    const blushMat=new THREE.MeshBasicMaterial({color:'#ee9c9c',transparent:true,opacity:0,depthWrite:false});
+    for(const x of [-.17,.17]){
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.073,16,12),glossyEye); eye.scale.set(1,.9,.5); eye.position.set(x,.42,.52); openEyes.add(eye);
+      const glint=new THREE.Mesh(new THREE.SphereGeometry(.021,10,8),highlightMat); glint.position.set(x-.019,.447,.558); openEyes.add(glint);
+      const cheek=new THREE.Mesh(new THREE.SphereGeometry(.095,12,8),blushMat); cheek.scale.set(1,.55,.28); cheek.position.set(Math.sign(x)*.34,.21,.47); openEyes.add(cheek);
+    }
+    openEyes.scale.setScalar(.001);
     for(const x of [-.25,.25]){
       const foot=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.15,3,6),beakMat); foot.rotation.z=Math.PI/2; foot.position.set(x,-.48,.27); chick.add(foot);
     }
-    const sleepZs=new THREE.Group();
+    const sleepZs=new THREE.Group(), sleepZParts=[];
+    const zShape=new THREE.Shape();
+    zShape.moveTo(-.11,.1); zShape.lineTo(.11,.1); zShape.lineTo(.11,.055); zShape.lineTo(-.035,-.055);
+    zShape.lineTo(.11,-.055); zShape.lineTo(.11,-.1); zShape.lineTo(-.11,-.1); zShape.lineTo(-.11,-.055);
+    zShape.lineTo(.035,.055); zShape.lineTo(-.11,.055); zShape.closePath();
     for(let i=0;i<3;i++){
-      const z=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),mat('#fff1ce',{transparent:true,opacity:.85}));
-      z.position.set(.42+i*.18,.65+i*.13,.1); sleepZs.add(z);
+      const zMat=new THREE.MeshBasicMaterial({color:'#fff1ce',transparent:true,opacity:.8,depthWrite:false});
+      const z=new THREE.Mesh(new THREE.ShapeGeometry(zShape),zMat);
+      const baseY=1.42+i*.13; z.position.set(.42+i*.18,baseY,.1); sleepZs.add(z);
+      sleepZParts.push({mesh:z,material:zMat,baseY,phase:i/3});
     }
     island.add(sleepZs);
 
     // The sun begins just behind the island and floats above it as the tale unfolds.
     const sun = new THREE.Group(); scene.add(sun);
     const glow=new THREE.Mesh(new THREE.SphereGeometry(.92,18,12),new THREE.MeshBasicMaterial({color:'#ffe39b',transparent:true,opacity:.22,depthWrite:false})); sun.add(glow);
-    const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),mat('#ffd16f',{emissive:'#cb753e',emissiveIntensity:.12})); sun.add(sunDisc);
+    const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(.62,24,18),mat('#ffd16f',{emissive:'#cb753e',emissiveIntensity:.12,flatShading:false})); sun.add(sunDisc);
     const rays=new THREE.Group(); sun.add(rays);
     for(let i=0;i<12;i++){
-      const ray=new THREE.Mesh(new THREE.ConeGeometry(.075,.26,5),mat('#ffcf70'));
+      const ray=new THREE.Mesh(new THREE.ConeGeometry(.075,.26,8),mat('#ffcf70',{flatShading:false}));
       const a=i/12*Math.PI*2; ray.position.set(Math.cos(a)*.82,Math.sin(a)*.82,0); ray.rotation.z=-a+Math.PI/2; rays.add(ray);
     }
     sun.position.set(0,-1.2,-2.1);
@@ -184,12 +208,19 @@
       const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.055+(i%3)*.02,0),sparkleMaterial);
       mesh.position.set((Math.random()-.5)*5,.6+Math.random()*4,(Math.random()-.5)*3); mesh.visible=false; scene.add(mesh); sparkles.push(mesh);
     }
+    const burstSparkles=[];
+    for(let i=0;i<14;i++){
+      const burstMaterial=new THREE.MeshBasicMaterial({color:i%3?'#ffe59b':'#fff1c6',transparent:true,opacity:0,depthWrite:false});
+      const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.045+(i%3)*.018,0),burstMaterial);
+      mesh.visible=false; scene.add(mesh); burstSparkles.push(mesh);
+    }
+    let burstStarted=null;
 
     const chapters=[
-      {title:'Still a little dark...',line:'The tiny island is asleep beneath a blanket of stars.'},
-      {title:'The sky is waking up...',line:'Lavender clouds drift by. Our little chick stretches and yawns.'},
-      {title:'Here comes the warmth...',line:'A golden sun peeks up, and little flowers open their eyes.'},
-      {title:'Good morning, sunshine!',line:'The whole little world is awake. This bright new day is yours.'}
+      {title:'Still dreaming...',line:'The stars are still watching over you while the whole little world sleeps.'},
+      {title:'Waking up slow...',line:'Soft clouds drift in, and this little chick is stretching—just like you.'},
+      {title:'Here comes the warmth...',line:'The sun peeks up, and tiny flowers bloom just to say hello.'},
+      {title:'Good morning, sunshine!',line:"My favorite part of every day is knowing you're in my world."}
     ];
     const palette=[
       ['#142347','#29375a','#65566e'],
@@ -198,23 +229,26 @@
       ['#7e9db7','#f3c29d','#ffd394']
     ].map(row=>row.map(c=>new THREE.Color(c)));
     const headline=document.querySelector('#headline'), line=document.querySelector('#story-line');
-    const counter=document.querySelector('#scene-count'), nextButton=document.querySelector('#next'), replayButton=document.querySelector('#replay');
-    const progressIndicator=document.querySelector('#progress-indicator'), progressDots=[...progressIndicator.querySelectorAll('span')];
-    let chapter=0, toProgress=0, progress=0, chapterStarted=performance.now(), lineTimer;
+    const nextButton=document.querySelector('#next'), replayButton=document.querySelector('#replay');
+    const progressButtons=[...document.querySelectorAll('.progress-pill')];
+    let chapter=-1, toProgress=0, progress=0, chapterStarted=performance.now(), lineTimer;
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function setChapter(n){
+    function setChapter(n,{initial=false}={}){
       chapter=Math.max(0,Math.min(3,n)); toProgress=chapter/3; chapterStarted=performance.now();
-      headline.textContent=chapters[chapter].title; counter.textContent=`Chapter ${['one','two','three','four'][chapter]} · Four`;
-      progressIndicator.setAttribute('aria-valuenow',String(chapter+1));
-      progressIndicator.setAttribute('aria-valuetext',`Chapter ${chapter+1} of 4`);
-      progressDots.forEach((dot,i)=>dot.classList.toggle('current',i===chapter));
-      progressDots.forEach((dot,i)=>dot.classList.toggle('done',i<chapter));
-      line.classList.add('fading'); clearTimeout(lineTimer);
-      lineTimer=setTimeout(()=>{line.textContent=chapters[chapter].line;line.classList.remove('fading');},reducedMotion?0:180);
+      headline.textContent=chapters[chapter].title;
+      progressButtons.forEach((button,i)=>{
+        button.classList.toggle('current',i===chapter); button.classList.toggle('done',i<chapter);
+        if(i===chapter)button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
+      });
+      clearTimeout(lineTimer);
+      if(initial){line.textContent=chapters[chapter].line;line.classList.remove('fading');}
+      else {line.classList.add('fading');lineTimer=setTimeout(()=>{line.textContent=chapters[chapter].line;line.classList.remove('fading');},reducedMotion?0:180);}
       nextButton.style.display=chapter===3?'none':'inline-flex'; replayButton.classList.toggle('visible',chapter===3);
     }
-    function advance(){ if(chapter<3)setChapter(chapter+1); }
-    function replay(){ setChapter(0); }
+    function celebrate(){if(chapter===3)burstStarted=performance.now();}
+    function advance(){ if(chapter<3)setChapter(chapter+1); else celebrate(); }
+    function replay(){ burstStarted=null; setChapter(0); }
+    progressButtons.forEach((button,i)=>button.addEventListener('click',()=>setChapter(i)));
     nextButton.addEventListener('click',advance); replayButton.addEventListener('click',replay);
     let downPoint=null;
     canvas.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
@@ -234,15 +268,19 @@
     const clock=new THREE.Clock();
     const skyTop=new THREE.Color(),skyMid=new THREE.Color(),skyLow=new THREE.Color();
     const lastSky=['','',''];
-    let lastScrim='';
+    let lastCardTint='',portraitMode;
+    const themeColor=document.querySelector('meta[name="theme-color"]');
+    const nightCard=new THREE.Color('#1f243f'),morningCard=new THREE.Color('#674432'),cardTint=new THREE.Color();
     function smoothstep(a,b,x){const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
     function resize(){
-      const w=window.innerWidth,h=window.innerHeight,aspect=w/h;
-      const portrait=aspect<.85;
-      camera.aspect=aspect; camera.fov=portrait?(aspect<.55?44:41):(aspect>1.6?32:36); camera.updateProjectionMatrix();
-      camera.position.set(0,portrait?4.55:3.85,portrait?14.2:(aspect>1.6?11.4:12.4));
-      controls.target.set(0,portrait?1.05:.72,0);
-      controls.update(); renderer.setSize(w,h);
+      const w=window.innerWidth,h=window.innerHeight,aspect=w/h,portrait=aspect<.85;
+      camera.aspect=aspect; camera.fov=portrait?44:32; camera.updateProjectionMatrix();
+      renderer.setSize(w,h);
+      if(portraitMode!==portrait){
+        portraitMode=portrait;
+        camera.position.set(0,portrait?4.55:3.85,portrait?14.2:11.4);
+        controls.target.set(0,portrait?1.05:.72,0); controls.update();
+      }
     }
     window.addEventListener('resize',resize); resize();
 
@@ -257,32 +295,52 @@
       skyLow.copy(palette[lo][2]).lerp(palette[lo+1][2],mix);
       const warm=smoothstep(.16,.86,progress), finale=smoothstep(.68,1,progress);
       const skyCSS=[skyTop,skyMid,skyLow].map(c=>`#${c.getHexString()}`);
-      skyCSS.forEach((value,i)=>{if(value!==lastSky[i]){document.body.style.setProperty(['--sky-top','--sky-mid','--sky-low'][i],value);lastSky[i]=value;}});
-      const scrim=(.56+warm*.13).toFixed(2);
-      if(scrim!==lastScrim){document.body.style.setProperty('--card-scrim',scrim);lastScrim=scrim;}
+      skyCSS.forEach((value,i)=>{if(value!==lastSky[i]){document.body.style.setProperty(['--sky-top','--sky-mid','--sky-low'][i],value);lastSky[i]=value;if(i===0)themeColor.setAttribute('content',value);}});
+      cardTint.copy(nightCard).lerp(morningCard,warm);
+      const hex=cardTint.getHex(),cardRGB=`${(hex>>16)&255},${(hex>>8)&255},${hex&255}`;
+      if(cardRGB!==lastCardTint){document.body.style.setProperty('--card-rgb',cardRGB);lastCardTint=cardRGB;}
       sun.position.y=THREE.MathUtils.lerp(-1.38,2.42,smoothstep(.18,.83,progress));
       const motion=reducedMotion?0:1;
       sun.rotation.z=Math.sin(t*.35)*.025*motion; rays.rotation.z=t*.035*motion;
       glow.scale.setScalar(1+.06*Math.sin(t*1.5)*motion); sunLight.position.copy(sun.position); sunLight.intensity=warm*2.1;
-      keyLight.color.set('#fff0d2').lerp(new THREE.Color('#ffd296'),warm);
+      keyLight.color.copy(coolLightColor).lerp(warmLightColor,warm);
       const stretch=smoothstep(.23,.42,progress)*(1-smoothstep(.46,.58,progress));
       const happy=smoothstep(.72,.82,progress);
-      chick.position.y=.59+Math.sin(t*1.6)*.035*motion+stretch*.24+happy*Math.abs(Math.sin((performance.now()-chapterStarted)/1000*6))* .25*motion;
+      chick.position.y=.72+Math.sin(t*1.6)*.035*motion+stretch*.24+happy*Math.abs(Math.sin((performance.now()-chapterStarted)/1000*6))* .25*motion;
+      const wake=smoothstep(.12,.34,progress);
+      closedEyes.scale.setScalar(Math.max(.001,1-wake)); openEyes.scale.setScalar(Math.max(.001,wake));
+      blushMat.opacity=wake*.52;
+      const hop=reducedMotion||burstStarted===null?0:Math.max(0,1-(performance.now()-burstStarted)/650);
+      chick.position.y+=Math.sin(hop*Math.PI)*.48;
       chick.rotation.z=Math.sin(t*.9)*.035*motion+stretch*.08*Math.sin(t*3)*motion;
       chick.scale.y=1+stretch*.16+happy*Math.abs(Math.sin(t*6))*.12*motion;
-      sleepZs.scale.setScalar(1-smoothstep(.05,.2,progress));
+      const sleep=1-smoothstep(.02,.16,progress);
+      sleepZParts.forEach(({mesh,material,baseY,phase})=>{
+        const drift=(t*.32*motion+phase)%1; mesh.position.y=baseY+drift*.28;
+        material.opacity=sleep*(1-drift)*.86;
+      });
+      const jump=smoothstep(.22,.35,progress)*.12+Math.sin(hop*Math.PI)*.32;
+      contactShadow.scale.set(1-jump,1-jump,1); contactShadow.material.opacity=.22-jump*.24;
       const cloudAmount=smoothstep(.18,.56,progress);
       clouds.forEach((g,i)=>{g.position.x+=Math.sin(t*.16+i)*dt*.075*motion;g.position.y=(i===1?3:2.55+i*.42)+Math.sin(t*.7+i*2)*.07*motion;g.children.forEach(m=>{m.material.opacity=.15+cloudAmount*.78;});});
       stars.forEach((s,i)=>{const twinkle=.65+.35*Math.sin(t*1.7+i*2.3)*motion;s.material.opacity=(1-smoothstep(.02,.55,progress))*.9*twinkle;s.scale.setScalar(.75+twinkle*.4);});
       sprouts.forEach((g,i)=>{const pop=smoothstep(.58,.78,progress);g.scale.setScalar(pop*(.84+.16*Math.sin(t*2+i)*motion));g.rotation.z=Math.sin(t*1.4+i)*.04*motion;});
       sparkles.forEach((s,i)=>{s.visible=finale>.02;s.position.y=.4+((t*.42*motion+i*.37)%3.3);s.position.x=Math.sin(t*.8+i*2)*(.9+(i%4)*.38)*motion;s.rotation.x=t*.7*motion+i;s.rotation.y=t*.85*motion+i*.4;s.material.opacity=finale*(.55+.4*Math.sin(t*2.2+i)*motion);});
+      const burstAge=burstStarted===null?2:(performance.now()-burstStarted)/900;
+      burstSparkles.forEach((s,i)=>{
+        const active=chapter===3&&burstAge<1; s.visible=active;
+        if(active){const p=THREE.MathUtils.clamp(burstAge,0,1),a=i*2.399;
+          s.position.set(Math.cos(a)*p*(.5+(i%3)*.16),island.position.y+chick.position.y+.5+p*(.8+(i%4)*.13),.2+Math.sin(a)*p*.5);
+          s.material.opacity=(1-p)*.95; s.rotation.x=t+i; s.rotation.y=t*1.4+i;
+        }
+      });
       island.position.y=Math.sin(t*.65)*.055*motion;
       controls.target.x+=(pointer.x*(coarsePointer?0:.15)-controls.target.x)*Math.min(1,dt*1.8);
-      controls.target.y+=((camera.aspect<.85?1.05:.72)-pointer.y*(coarsePointer?0:.09)-controls.target.y)*Math.min(1,dt*1.8);
+      controls.target.y+=((portraitMode?1.05:.72)-pointer.y*(coarsePointer?0:.09)-controls.target.y)*Math.min(1,dt*1.8);
       controls.update();
       renderer.render(scene,camera);
     }
-    setChapter(0); animate();
+    setChapter(0,{initial:true}); animate();
   </script>
 </body>
 </html>
