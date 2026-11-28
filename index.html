@@ -1,155 +1,288 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f7b78d" />
-  <title>Good morning, sunshine!</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#172949" />
+  <meta name="description" content="A tiny, interactive Three.js sunrise story." />
+  <title>A Little Sunrise Story</title>
   <style>
-    :root { color-scheme: light; font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    html, body { width: 100%; min-width: 320px; height: 100%; margin: 0; overflow: hidden; }
-    body { background: linear-gradient(180deg, #a8c7d6 0%, #f1c4bb 38%, #ffd09b 72%, #ffe2aa 100%); }
-    .scene { position: relative; width: 100%; height: 100%; isolation: isolate; overflow: hidden; }
-    .scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 67%, rgba(255, 238, 181, .83), transparent 39%), linear-gradient(180deg, rgba(218, 232, 232, .17), rgba(255, 190, 151, .12)); }
-    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .copy { position: absolute; z-index: 2; top: clamp(8%, 11vh, 14%); left: 50%; width: min(92%, 760px); transform: translateX(-50%); text-align: center; color: #604f59; animation: arrive 1.6s cubic-bezier(.2,.75,.25,1) both; }
-    .eyebrow { margin: 0 0 14px; color: #806c72; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.65rem, 7vw, 5.8rem); font-weight: 400; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance; text-shadow: 0 2px 28px rgba(255,255,255,.55); }
-    h1 span { color: #a56257; font-style: italic; }
-    .story { position: absolute; z-index: 2; top: clamp(42%, 48vh, 51%); left: 50%; width: min(88%, 510px); transform: translateX(-50%); text-align: center; color: #68555c; }
-    .story-label { margin: 0 0 12px; color: #8d6f70; font-size: .62rem; letter-spacing: .25em; text-transform: uppercase; }
-    .story-line { min-height: 3.4em; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.1rem, 2.4vw, 1.65rem); line-height: 1.45; text-wrap: balance; text-shadow: 0 2px 18px rgba(255,255,255,.75); transition: opacity .5s ease, transform .5s ease; }
-    .story-line.changing { opacity: 0; transform: translateY(7px); }
-    .replay { margin-top: 12px; padding: 8px 14px; border: 1px solid rgba(112,85,89,.3); border-radius: 999px; background: rgba(255,248,226,.24); color: #755e62; font: inherit; font-size: .75rem; letter-spacing: .06em; cursor: pointer; backdrop-filter: blur(5px); }
-    .replay:hover { background: rgba(255,248,226,.55); }
-    .replay:focus-visible { outline: 2px solid #755e62; outline-offset: 3px; }
-    .signature { position: absolute; z-index: 2; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: rgba(88, 74, 78, .7); font-size: .66rem; letter-spacing: .23em; text-transform: uppercase; white-space: nowrap; }
-    .grain { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: .14; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); }
-    @keyframes arrive { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
-    @media (max-width: 600px) { .copy { top: 10%; } .eyebrow { margin-bottom: 12px; font-size: .61rem; } .story { top: 43%; width: 88%; } .story-line { min-height: 4.5em; } .replay { margin-top: 4px; } }
-    @media (prefers-reduced-motion: reduce) { .copy { animation: none; } }
+    :root { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif; color: #fff8ee; font-synthesis: none; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; min-width: 320px; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body { --sky-top: #142347; --sky-mid: #28395c; --sky-low: #665872; min-height: 100dvh; background: linear-gradient(180deg,var(--sky-top),var(--sky-mid) 58%,var(--sky-low)); }
+    #world { position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden; isolation: isolate; }
+    #world::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 61%,rgba(255,225,180,.26),transparent 42%),linear-gradient(180deg,rgba(10,20,43,.05),rgba(244,180,135,.1)); }
+    canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; display: block; outline: 0; touch-action: none; }
+    .top { position: absolute; z-index: 3; top: max(14px,env(safe-area-inset-top)); left: 50%; width: min(92%,700px); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 2px 24px rgba(29,31,56,.3); }
+    .eyebrow { margin: 0 0 7px; color: rgba(255,246,231,.82); font-size: .58rem; font-weight: 650; letter-spacing: .23em; text-transform: uppercase; }
+    h1 { margin: 0; color: #fff9f0; font-family: Georgia,"Times New Roman",serif; font-size: clamp(2rem,9vw,2.8rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; text-shadow: 0 2px 22px rgba(32,30,48,.42); }
+    .caption { position: absolute; z-index: 3; right: max(12px,env(safe-area-inset-right)); bottom: 12px; left: max(12px,env(safe-area-inset-left)); padding: 14px 16px calc(12px + env(safe-area-inset-bottom,0px)); border: 1px solid rgba(255,255,255,.32); border-radius: 22px; background: rgba(31,36,63,var(--card-scrim,.56)); box-shadow: 0 12px 40px rgba(37,30,54,.16); text-align: center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: background-color .25s ease; }
+    .progress { display: flex; justify-content: center; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+    .progress span { display: block; width: 13px; height: 5px; border-radius: 999px; background: rgba(255,248,236,.38); transition: width .25s,background-color .25s; }
+    .progress span.done { background: rgba(255,248,236,.76); }
+    .progress span.current { width: 24px; background: #ffe3a7; }
+    .caption-label { margin: 0 0 8px; color: rgba(255,248,236,.82); font-size: .6rem; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+    .line { min-height: 2.9em; margin: 0; color: #fffaf2; font-family: Georgia,"Times New Roman",serif; font-size: clamp(1rem,4.2vw,1.18rem); line-height: 1.45; text-wrap: balance; text-shadow: 0 1px 8px rgba(15,20,42,.3); transition: opacity .35s,transform .35s; }
+    .line.fading { opacity: 0; transform: translateY(5px); }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+    button { min-height: 48px; padding: 0 22px; border: 1px solid rgba(255,255,255,.52); border-radius: 999px; background: rgba(255,248,237,.96); color: #65515d; font: inherit; font-size: .86rem; font-weight: 650; letter-spacing: .025em; cursor: pointer; box-shadow: 0 4px 18px rgba(34,28,52,.16); transition: transform .18s,background-color .18s; -webkit-tap-highlight-color: transparent; }
+    button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid #ffd996; outline-offset: 3px; }
+    .next:hover { background: #fff; }
+    .replay { display: none; background: rgba(255,248,237,.16); color: #fff8ed; box-shadow: none; }
+    .replay.visible { display: inline-flex; align-items: center; }
+    .hint { display: none; }
+    @media(min-width:768px) {
+      .top { top: max(30px,env(safe-area-inset-top)); }
+      .eyebrow { margin-bottom: 11px; font-size: .65rem; letter-spacing: .27em; }
+      h1 { font-size: clamp(3rem,6vw,4.6rem); }
+      .caption { right: auto; bottom: max(28px,env(safe-area-inset-bottom)); left: 50%; width: min(90%,500px); padding: 19px 24px 16px; transform: translateX(-50%); }
+      .line { min-height: 1.55em; font-size: clamp(1.1rem,2.4vw,1.32rem); }
+      .controls { margin-top: 13px; }
+      .hint { position: absolute; z-index: 2; right: max(20px,env(safe-area-inset-right)); bottom: max(34px,env(safe-area-inset-bottom)); display: block; color: rgba(255,248,237,.65); font-size: .65rem; letter-spacing: .08em; pointer-events: none; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
   <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+    {"imports":{"three":"https://esm.sh/three@0.170.0","three/addons/":"https://esm.sh/three@0.170.0/examples/jsm/"}}
   </script>
 </head>
 <body>
-  <main class="scene" aria-label="A dreamy animated sunrise over rolling hills">
-    <div class="copy">
-      <p class="eyebrow">A little sunrise story</p>
-      <h1>Good morning,<br /><span>sunshine!</span></h1>
-    </div>
-    <section class="story" aria-label="The sun tells a little morning story">
-      <p class="story-label">The sun says</p>
-      <p class="story-line" aria-live="polite">Hello there. I’m just peeking over the hills.</p>
-      <button class="replay" type="button">↻ &nbsp; Replay the story</button>
+  <main id="world" aria-label="An interactive Three.js sunrise story">
+    <header class="top">
+      <p class="eyebrow">A tiny story for a new day</p>
+      <h1 id="headline">Still a little dark...</h1>
+    </header>
+    <canvas aria-label="Click the 3D world to continue the sunrise story" role="button" tabindex="0"></canvas>
+    <section class="caption" aria-label="Story">
+      <div class="progress" id="progress-indicator" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Chapter 1 of 4">
+        <span class="current"></span><span></span><span></span><span></span>
+      </div>
+      <p class="caption-label" id="scene-count">Chapter one · Four</p>
+      <p class="line" id="story-line" aria-live="polite">The little island is still curled up in the quiet.</p>
+      <div class="controls">
+        <button class="next" id="next" type="button">Next <span aria-hidden="true">→</span></button>
+        <button class="replay" id="replay" type="button">↻ &nbsp; Replay</button>
+      </div>
     </section>
-    <canvas aria-hidden="true"></canvas>
-    <div class="grain" aria-hidden="true"></div>
-    <p class="signature">Breathe in · Begin again</p>
+    <p class="hint" aria-hidden="true">or tap the little world</p>
   </main>
+
   <script type="module">
     import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const canvas = document.querySelector('canvas');
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 30);
-    camera.position.set(0, 0, 12);
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
 
-    const sun = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.18, 96), new THREE.MeshBasicMaterial({ color: '#fff3c2' }));
-    sun.add(disc);
-    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.55, 96), new THREE.MeshBasicMaterial({ color: '#ffe4ad', transparent: true, opacity: .36, depthWrite: false }));
-    halo.position.z = -.02;
-    sun.add(halo);
-    sun.position.set(0, -2.15, -1);
-    const face = new THREE.Group();
-    const faceInk = new THREE.MeshBasicMaterial({ color: '#9e6a63' });
-    for (const x of [-.32, .32]) {
-      const eye = new THREE.Mesh(new THREE.CircleGeometry(.045, 20), faceInk);
-      eye.position.set(x, .12, .04); face.add(eye);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, .1, 80);
+    camera.position.set(0, 4.3, 12.7);
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, .9, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = .055;
+    controls.enablePan = false;
+    controls.enableZoom = false;
+    controls.rotateSpeed = .28;
+    controls.minPolarAngle = 1.08;
+    controls.maxPolarAngle = 1.5;
+    controls.minAzimuthAngle = -.48;
+    controls.maxAzimuthAngle = .48;
+
+    scene.add(new THREE.HemisphereLight('#d9e2ff', '#594e67', 2.05));
+    const keyLight = new THREE.DirectionalLight('#fff0d2', 2.2);
+    keyLight.position.set(-4, 8, 6); scene.add(keyLight);
+    const sunLight = new THREE.PointLight('#ffbd6b', 0, 18, 2);
+    scene.add(sunLight);
+
+    const mat = (color, extra={}) => new THREE.MeshStandardMaterial({ color, roughness: .9, flatShading: true, ...extra });
+    const island = new THREE.Group();
+    scene.add(island);
+    const rock = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.5, 1.05, 12, 2), mat('#967b75'));
+    rock.position.y = -.48; island.add(rock);
+    const earth = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.08, .23, 16), mat('#9dbb87'));
+    earth.position.y = .08; island.add(earth);
+    const turf = new THREE.Mesh(new THREE.CircleGeometry(2.06, 16), mat('#b8cb91', { side: THREE.DoubleSide }));
+    turf.rotation.x = -Math.PI/2; turf.position.y = .205; island.add(turf);
+    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(1.47, 1.28, .35, 12), mat('#766b78'));
+    islandBase.position.set(0,-1.05,0); island.add(islandBase);
+    for(let i=0;i<9;i++){
+      const a=i/9*Math.PI*2, s=.3+(.5+(i%3)*.12);
+      const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(i%2?'#a28a80':'#84747a'));
+      pebble.scale.set(1,.76,.9); pebble.position.set(Math.cos(a)*1.48,-.97,Math.sin(a)*1.48); island.add(pebble);
     }
-    const smileCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.2, -.12, .04), new THREE.Vector3(0, -.3, .04), new THREE.Vector3(.2, -.12, .04));
-    face.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 18, .025, 6, false), faceInk));
-    sun.add(face);
-    scene.add(sun);
 
-    function hill(points, color, z) {
-      const shape = new THREE.Shape();
-      shape.moveTo(points[0][0], points[0][1]);
-      for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
-      shape.lineTo(12, -7); shape.lineTo(-12, -7); shape.closePath();
-      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 80), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-      mesh.position.z = z; scene.add(mesh); return mesh;
+    // Tiny sleeping chick: rounded body, tucked wings, closed eyes, beak and feet.
+    const chick = new THREE.Group();
+    chick.position.set(0,.59,.15); island.add(chick);
+    const cream=mat('#fff0d6'), wingMat=mat('#f6dcae'), beakMat=mat('#e99c72'), dark=mat('#514b61');
+    const body=new THREE.Mesh(new THREE.SphereGeometry(.57,14,10),cream); body.scale.set(1,.84,.88); chick.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10),cream); head.position.set(0,.35,.19); chick.add(head);
+    const leftWing=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),wingMat); leftWing.scale.set(.75,1,.55); leftWing.position.set(-.43,-.04,.22); chick.add(leftWing);
+    const rightWing=leftWing.clone(); rightWing.position.x=.43; chick.add(rightWing);
+    const beak=new THREE.Mesh(new THREE.ConeGeometry(.105,.2,5),beakMat); beak.rotation.x=Math.PI/2; beak.rotation.z=Math.PI; beak.position.set(0,.25,.57); chick.add(beak);
+    function closedEye(x){
+      const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x-.09,.42,.5),new THREE.Vector3(x,.37,.55),new THREE.Vector3(x+.09,.42,.5));
+      const eye=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.018,5,false),dark); chick.add(eye);
     }
-    const farHill = hill([[-12,-.35],[-9,.15],[-6,.7],[-3,.3],[0,.8],[3,.25],[6,.75],[9,.1],[12,.55]], '#dca58c', 0);
-    const nearHill = hill([[-12,-1.4],[-9,-.95],[-6,-1.2],[-3,-.55],[0,-.82],[3,-.4],[6,-.95],[9,-.48],[12,-.8]], '#987f8d', 1);
-    const frontHill = hill([[-12,-2.4],[-9,-2.1],[-6,-2.45],[-3,-1.85],[0,-2.15],[3,-1.8],[6,-2.25],[9,-1.95],[12,-2.2]], '#706c82', 2);
-
-    const stars = new THREE.Group();
-    for (let i = 0; i < 34; i++) {
-      const dot = new THREE.Mesh(new THREE.CircleGeometry(.012 + Math.random() * .018, 8), new THREE.MeshBasicMaterial({ color: '#fff8df', transparent: true, opacity: .2 + Math.random() * .45 }));
-      dot.position.set((Math.random() - .5) * 15, Math.random() * 3.6 + .4, -.2);
-      stars.add(dot);
+    closedEye(-.17); closedEye(.17);
+    for(const x of [-.25,.25]){
+      const foot=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.15,3,6),beakMat); foot.rotation.z=Math.PI/2; foot.position.set(x,-.48,.27); chick.add(foot);
     }
-    scene.add(stars);
+    const sleepZs=new THREE.Group();
+    for(let i=0;i<3;i++){
+      const z=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),mat('#fff1ce',{transparent:true,opacity:.85}));
+      z.position.set(.42+i*.18,.65+i*.13,.1); sleepZs.add(z);
+    }
+    island.add(sleepZs);
 
-    const clock = new THREE.Clock();
-    const storyLine = document.querySelector('.story-line');
-    const storyParts = [
-      'Hello there. I’m just peeking over the hills.',
-      'The sleepy stars are yawning and heading to bed.',
-      'I’ll warm the rooftops while the birds wake up.',
-      'Look, I’m painting the clouds peach and gold.',
-      'The whole world is stretching into a brand-new day.',
-      'And this little bit of sunshine? It’s all for you.'
+    // The sun begins just behind the island and floats above it as the tale unfolds.
+    const sun = new THREE.Group(); scene.add(sun);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.92,18,12),new THREE.MeshBasicMaterial({color:'#ffe39b',transparent:true,opacity:.22,depthWrite:false})); sun.add(glow);
+    const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),mat('#ffd16f',{emissive:'#cb753e',emissiveIntensity:.12})); sun.add(sunDisc);
+    const rays=new THREE.Group(); sun.add(rays);
+    for(let i=0;i<12;i++){
+      const ray=new THREE.Mesh(new THREE.ConeGeometry(.075,.26,5),mat('#ffcf70'));
+      const a=i/12*Math.PI*2; ray.position.set(Math.cos(a)*.82,Math.sin(a)*.82,0); ray.rotation.z=-a+Math.PI/2; rays.add(ray);
+    }
+    sun.position.set(0,-1.2,-2.1);
+
+    // Low-poly clouds, stars, tiny flowers, and floating golden story sparks.
+    function cloud(x,y,z,s=1){
+      const g=new THREE.Group(); g.position.set(x,y,z); g.scale.setScalar(s); scene.add(g);
+      [[0,0,0,.55],[.48,.05,0,.38],[-.42,.01,0,.34],[.13,.25,0,.36]].forEach(([px,py,pz,r],i)=>{
+        const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat(i===0?'#fff3e4':'#fff7ef',{transparent:true,opacity:.15}));
+        puff.position.set(px,py,pz); g.add(puff);
+      }); return g;
+    }
+    const clouds=[cloud(-4.4,2.5,-2,.88),cloud(4.1,3,-3,1.05),cloud(-2.7,3.65,-4,.68)];
+    const stars=[];
+    for(let i=0;i<52;i++){
+      const starMaterial=mat('#fff2c2',{emissive:'#f7dfa9',emissiveIntensity:.4,transparent:true,opacity:.9});
+      const star=new THREE.Mesh(new THREE.IcosahedronGeometry(.025+(i%4)*.008,0),starMaterial);
+      star.position.set((Math.random()-.5)*16,1.8+Math.random()*6,-5+Math.random()*-3); scene.add(star); stars.push(star);
+    }
+    const sprouts=[];
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2, r=1.48+(i%2)*.24;
+      const g=new THREE.Group(); g.position.set(Math.cos(a)*r,.2,Math.sin(a)*r); g.scale.setScalar(.001); island.add(g);
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.34,5),mat('#719873')); stem.position.y=.17; g.add(stem);
+      const blossom=new THREE.Mesh(new THREE.IcosahedronGeometry(.14,0),mat(i%2?'#f2a6a0':'#f5dc91')); blossom.position.y=.39; g.add(blossom);
+      const leaf=new THREE.Mesh(new THREE.SphereGeometry(.11,7,5),mat('#82a980')); leaf.scale.set(1,.38,.6); leaf.position.set(.1,.16,0); leaf.rotation.z=-.45; g.add(leaf);
+      sprouts.push(g);
+    }
+    const sparkles=[];
+    for(let i=0;i<20;i++){
+      const sparkleMaterial=mat('#ffe7a2',{emissive:'#ffcd70',emissiveIntensity:.65,transparent:true,opacity:0});
+      const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.055+(i%3)*.02,0),sparkleMaterial);
+      mesh.position.set((Math.random()-.5)*5,.6+Math.random()*4,(Math.random()-.5)*3); mesh.visible=false; scene.add(mesh); sparkles.push(mesh);
+    }
+
+    const chapters=[
+      {title:'Still a little dark...',line:'The tiny island is asleep beneath a blanket of stars.'},
+      {title:'The sky is waking up...',line:'Lavender clouds drift by. Our little chick stretches and yawns.'},
+      {title:'Here comes the warmth...',line:'A golden sun peeks up, and little flowers open their eyes.'},
+      {title:'Good morning, sunshine!',line:'The whole little world is awake. This bright new day is yours.'}
     ];
-    const storyBeat = 4300;
-    let storyTimer;
-    let storyStarted = performance.now();
-    function tellStory() {
-      clearInterval(storyTimer);
-      storyStarted = performance.now();
-      storyLine.textContent = storyParts[0];
-      storyTimer = setInterval(() => {
-        const beat = Math.min(storyParts.length - 1, Math.floor((performance.now() - storyStarted) / storyBeat));
-        if (storyLine.textContent !== storyParts[beat]) {
-          storyLine.classList.add('changing');
-          setTimeout(() => { storyLine.textContent = storyParts[beat]; storyLine.classList.remove('changing'); }, 450);
-        }
-        if (beat === storyParts.length - 1) clearInterval(storyTimer);
-      }, 250);
+    const palette=[
+      ['#142347','#29375a','#65566e'],
+      ['#596b9c','#a78aa0','#e7a789'],
+      ['#99a9c5','#edb8a2','#f4c390'],
+      ['#7e9db7','#f3c29d','#ffd394']
+    ].map(row=>row.map(c=>new THREE.Color(c)));
+    const headline=document.querySelector('#headline'), line=document.querySelector('#story-line');
+    const counter=document.querySelector('#scene-count'), nextButton=document.querySelector('#next'), replayButton=document.querySelector('#replay');
+    const progressIndicator=document.querySelector('#progress-indicator'), progressDots=[...progressIndicator.querySelectorAll('span')];
+    let chapter=0, toProgress=0, progress=0, chapterStarted=performance.now(), lineTimer;
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function setChapter(n){
+      chapter=Math.max(0,Math.min(3,n)); toProgress=chapter/3; chapterStarted=performance.now();
+      headline.textContent=chapters[chapter].title; counter.textContent=`Chapter ${['one','two','three','four'][chapter]} · Four`;
+      progressIndicator.setAttribute('aria-valuenow',String(chapter+1));
+      progressIndicator.setAttribute('aria-valuetext',`Chapter ${chapter+1} of 4`);
+      progressDots.forEach((dot,i)=>dot.classList.toggle('current',i===chapter));
+      progressDots.forEach((dot,i)=>dot.classList.toggle('done',i<chapter));
+      line.classList.add('fading'); clearTimeout(lineTimer);
+      lineTimer=setTimeout(()=>{line.textContent=chapters[chapter].line;line.classList.remove('fading');},reducedMotion?0:180);
+      nextButton.style.display=chapter===3?'none':'inline-flex'; replayButton.classList.toggle('visible',chapter===3);
     }
-    document.querySelector('.replay').addEventListener('click', tellStory);
-    tellStory();
-    function resize() {
-      const width = window.innerWidth, height = window.innerHeight, aspect = width / height;
-      const viewHeight = 10;
-      camera.left = -viewHeight * aspect / 2; camera.right = viewHeight * aspect / 2;
-      camera.top = viewHeight / 2; camera.bottom = -viewHeight / 2; camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      const scale = Math.max(1, aspect / 1.6);
-      [farHill, nearHill, frontHill].forEach(h => h.scale.x = scale);
+    function advance(){ if(chapter<3)setChapter(chapter+1); }
+    function replay(){ setChapter(0); }
+    nextButton.addEventListener('click',advance); replayButton.addEventListener('click',replay);
+    let downPoint=null;
+    canvas.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
+    canvas.addEventListener('pointerup',e=>{
+      if(downPoint&&Math.hypot(e.clientX-downPoint.x,e.clientY-downPoint.y)<12)advance();
+      downPoint=null;
+    });
+    canvas.addEventListener('pointercancel',()=>{downPoint=null;});
+    canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advance();}});
+    const pointer={x:0,y:0};
+    const coarsePointer=window.matchMedia('(pointer: coarse)').matches;
+    if(!coarsePointer){
+      window.addEventListener('pointermove',e=>{pointer.x=(e.clientX/window.innerWidth-.5)*2;pointer.y=(e.clientY/window.innerHeight-.5)*2;},{passive:true});
+      window.addEventListener('pointerleave',()=>{pointer.x=0;pointer.y=0;});
     }
-    window.addEventListener('resize', resize); resize();
 
-    function animate() {
-      const t = clock.getElapsedTime();
-      const storyElapsed = (performance.now() - storyStarted) / 1000;
-      const rise = Math.min(1, storyElapsed / (storyBeat * storyParts.length / 1000));
-      sun.position.y = -2.1 + rise * 3.25 + Math.sin(t * .55) * .035;
-      sun.scale.setScalar(.96 + Math.sin(t * .7) * .025);
-      stars.children.forEach((dot, i) => { dot.material.opacity = (1 - rise) * (.24 + .2 * Math.sin(t * 1.2 + i)); });
-      renderer.render(scene, camera);
-      requestAnimationFrame(animate);
+    const clock=new THREE.Clock();
+    const skyTop=new THREE.Color(),skyMid=new THREE.Color(),skyLow=new THREE.Color();
+    const lastSky=['','',''];
+    let lastScrim='';
+    function smoothstep(a,b,x){const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+    function resize(){
+      const w=window.innerWidth,h=window.innerHeight,aspect=w/h;
+      const portrait=aspect<.85;
+      camera.aspect=aspect; camera.fov=portrait?(aspect<.55?44:41):(aspect>1.6?32:36); camera.updateProjectionMatrix();
+      camera.position.set(0,portrait?4.55:3.85,portrait?14.2:(aspect>1.6?11.4:12.4));
+      controls.target.set(0,portrait?1.05:.72,0);
+      controls.update(); renderer.setSize(w,h);
     }
-    animate();
+    window.addEventListener('resize',resize); resize();
+
+    function animate(){
+      requestAnimationFrame(animate);
+      const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+      const blend=1-Math.exp(-dt*2.25);
+      progress=reducedMotion?toProgress:THREE.MathUtils.lerp(progress,toProgress,blend);
+      const section=progress*3,lo=Math.min(2,Math.floor(section)),mix=THREE.MathUtils.smoothstep(section-lo,0,1);
+      skyTop.copy(palette[lo][0]).lerp(palette[lo+1][0],mix);
+      skyMid.copy(palette[lo][1]).lerp(palette[lo+1][1],mix);
+      skyLow.copy(palette[lo][2]).lerp(palette[lo+1][2],mix);
+      const warm=smoothstep(.16,.86,progress), finale=smoothstep(.68,1,progress);
+      const skyCSS=[skyTop,skyMid,skyLow].map(c=>`#${c.getHexString()}`);
+      skyCSS.forEach((value,i)=>{if(value!==lastSky[i]){document.body.style.setProperty(['--sky-top','--sky-mid','--sky-low'][i],value);lastSky[i]=value;}});
+      const scrim=(.56+warm*.13).toFixed(2);
+      if(scrim!==lastScrim){document.body.style.setProperty('--card-scrim',scrim);lastScrim=scrim;}
+      sun.position.y=THREE.MathUtils.lerp(-1.38,2.42,smoothstep(.18,.83,progress));
+      const motion=reducedMotion?0:1;
+      sun.rotation.z=Math.sin(t*.35)*.025*motion; rays.rotation.z=t*.035*motion;
+      glow.scale.setScalar(1+.06*Math.sin(t*1.5)*motion); sunLight.position.copy(sun.position); sunLight.intensity=warm*2.1;
+      keyLight.color.set('#fff0d2').lerp(new THREE.Color('#ffd296'),warm);
+      const stretch=smoothstep(.23,.42,progress)*(1-smoothstep(.46,.58,progress));
+      const happy=smoothstep(.72,.82,progress);
+      chick.position.y=.59+Math.sin(t*1.6)*.035*motion+stretch*.24+happy*Math.abs(Math.sin((performance.now()-chapterStarted)/1000*6))* .25*motion;
+      chick.rotation.z=Math.sin(t*.9)*.035*motion+stretch*.08*Math.sin(t*3)*motion;
+      chick.scale.y=1+stretch*.16+happy*Math.abs(Math.sin(t*6))*.12*motion;
+      sleepZs.scale.setScalar(1-smoothstep(.05,.2,progress));
+      const cloudAmount=smoothstep(.18,.56,progress);
+      clouds.forEach((g,i)=>{g.position.x+=Math.sin(t*.16+i)*dt*.075*motion;g.position.y=(i===1?3:2.55+i*.42)+Math.sin(t*.7+i*2)*.07*motion;g.children.forEach(m=>{m.material.opacity=.15+cloudAmount*.78;});});
+      stars.forEach((s,i)=>{const twinkle=.65+.35*Math.sin(t*1.7+i*2.3)*motion;s.material.opacity=(1-smoothstep(.02,.55,progress))*.9*twinkle;s.scale.setScalar(.75+twinkle*.4);});
+      sprouts.forEach((g,i)=>{const pop=smoothstep(.58,.78,progress);g.scale.setScalar(pop*(.84+.16*Math.sin(t*2+i)*motion));g.rotation.z=Math.sin(t*1.4+i)*.04*motion;});
+      sparkles.forEach((s,i)=>{s.visible=finale>.02;s.position.y=.4+((t*.42*motion+i*.37)%3.3);s.position.x=Math.sin(t*.8+i*2)*(.9+(i%4)*.38)*motion;s.rotation.x=t*.7*motion+i;s.rotation.y=t*.85*motion+i*.4;s.material.opacity=finale*(.55+.4*Math.sin(t*2.2+i)*motion);});
+      island.position.y=Math.sin(t*.65)*.055*motion;
+      controls.target.x+=(pointer.x*(coarsePointer?0:.15)-controls.target.x)*Math.min(1,dt*1.8);
+      controls.target.y+=((camera.aspect<.85?1.05:.72)-pointer.y*(coarsePointer?0:.09)-controls.target.y)*Math.min(1,dt*1.8);
+      controls.update();
+      renderer.render(scene,camera);
+    }
+    setChapter(0); animate();
   </script>
 </body>
 </html>
-
